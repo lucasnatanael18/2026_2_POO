@@ -1,0 +1,55 @@
+POO - LISTA 10 - CONTROLE DE SESSÃO
+==================================
+
+INTEGRAÇÃO DO PROJETO
+Estrutura esperada:
+
+Tarefa Final/
+  Lista-Poo-07/   (arquivos originais da Lista 07)
+  Lista-Poo-09/   (arquivos da Lista 09)
+  Lista-Poo-10/   (arquivos deste pacote)
+
+A Lista 10 reutiliza:
+- Modelos, DAOs e Service da Lista 07.
+- Interfaces de manutenção da Lista 09.
+
+Nenhum arquivo da Lista 07 ou da Lista 09 precisa ser substituído por este pacote.
+
+INSTALAÇÃO E EXECUÇÃO
+Abra a pasta "Tarefa Final" no VS Code. No terminal, execute:
+
+  python -m pip install -r Lista-Poo-10/requirements.txt
+  python -m streamlit run Lista-Poo-10/streamlit_app.py
+
+PERFIS
+- Visitante: pode entrar ou abrir conta.
+- Admin: e-mail "admin", senha inicial "admin".
+- Cliente: entra com o e-mail e senha cadastrados ao abrir conta.
+
+O administrador inicial é criado automaticamente como cliente com e-mail "admin",
+conforme a regra indicada no enunciado. Altere a senha inicial antes de usar
+em um ambiente real. Para o trabalho acadêmico, a senha fica armazenada em
+formato de hash no arquivo usuarios.json.
+
+FUNCIONALIDADES
+ADMIN:
+- Manter clientes, categorias e produtos (interfaces da Lista 09).
+- Reajustar preços (interface da Lista 09).
+- Listar vendas e respectivos itens.
+
+CLIENTE:
+- Listar produtos.
+- Adicionar produtos ao carrinho.
+- Visualizar e remover itens do carrinho.
+- Confirmar compra.
+- Consultar suas próprias compras.
+
+DADOS
+Os arquivos JSON da Lista 07 permanecem na pasta Lista-Poo-07.
+Os novos arquivos vendas.json, venda_itens.json e usuarios.json são criados
+na pasta Lista-Poo-10 quando o sistema for executado.
+
+OBSERVAÇÃO SOBRE O ENUNCIADO
+A Lista 10 pede os casos de uso descritos no PDF. O enunciado não especifica
+regras adicionais de pagamento, endereço ou frete; por isso, esta etapa registra
+a confirmação do pedido e baixa o estoque, sem simular pagamento externo.
