@@ -1,0 +1,15 @@
+POO - LISTA 12A - HERANÇA E POLIMORFISMO
+========================================
+
+Arquivos:
+- retangulo.py: Retangulo e Quadrado (Quadrado herda de Retangulo).
+- frete.py: Frete e FreteExpresso (FreteExpresso herda de Frete).
+- figura3d.py: Figura3D abstrata, Esfera e Cubo.
+- main.py: programa de utilização das classes.
+
+Executar:
+    python main.py
+
+Implementação baseada nos nomes, atributos e operações apresentados nos
+diagramas e no texto da Lista 12A. O texto da folha escreve "Curo" em um
+trecho, mas o diagrama identifica a classe como "Cubo"; foi usado Cubo.

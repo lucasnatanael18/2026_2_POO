@@ -1,0 +1,44 @@
+POO - LISTA 11 - EXCEÇÕES
+========================
+
+ESTRUTURA ESPERADA
+Tarefa Final/
+  Lista-Poo-07/   arquivos originais da Lista 07
+  Lista-Poo-09/   arquivos da Lista 09
+  Lista-Poo-10/   arquivos da Lista 10
+  Lista-Poo-11/   arquivos deste pacote
+
+A Lista 11 contém versões validadas das entidades e da camada Service. A pasta
+Lista-Poo-11 deve ter prioridade no caminho de importação; o streamlit_app.py
+já organiza os caminhos para reutilizar DAOs e interfaces das etapas anteriores.
+Os arquivos das Listas 07, 09 e 10 não precisam ser sobrescritos.
+
+COMO INSTALAR E EXECUTAR
+Abra a pasta Tarefa Final no VS Code e execute:
+  python -m pip install -r Lista-Poo-11/requirements.txt
+  python -m streamlit run Lista-Poo-11/streamlit_app.py
+
+REGRAS IMPLEMENTADAS
+- Entidades Cliente, Categoria, Produto, Venda e VendaItem validam dados no construtor.
+- Senha é validada na abertura de conta e no login; o projeto armazena hash da senha.
+- Service impede e-mails, categorias e produtos duplicados.
+- Service impede exclusão de cliente com carrinho ou vendas, categoria com produtos,
+  e produto presente em carrinho ou em itens de venda.
+- Service impede estoque negativo na venda e reajuste percentual igual a zero.
+- A interface captura RegraNegocioException e exibe o motivo ao usuário.
+
+CARRINHO
+A Lista 10 guardava o carrinho apenas em session_state. Para a Lista 11 conseguir
+validar exclusões de clientes e produtos que estão em carrinhos, foi acrescentado
+CarrinhoDAO, que registra os carrinhos ativos em Lista-Poo-11/carrinhos.json.
+A tela da Lista 11 sincroniza o carrinho com esse arquivo.
+
+SENHAS
+A entidade Cliente original não armazena senha: as credenciais ficam em UsuarioDAO.
+Por isso, a validação de senha vazia é feita no serviço de abertura de conta e
+no login, sem alterar o formato dos clientes.json existentes.
+
+OBSERVAÇÃO
+Este pacote mantém os arquivos das etapas anteriores separados. A execução da
+interface real deve ser conferida no VS Code/navegador, pois este ambiente não
+possui a instalação completa do Streamlit.

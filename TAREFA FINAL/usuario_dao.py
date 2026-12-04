@@ -6,61 +6,48 @@ from pathlib import Path
 
 
 class UsuarioDAO:
-    """Armazena credenciais separadamente dos dados da Lista 07."""
+    """Persistência especializada de credenciais, com senha derivada por PBKDF2."""
 
-    arquivo = Path(__file__).with_name("usuarios.json")
-    usuarios = {}
+    def __init__(self, arquivo):
+        self.arquivo = Path(arquivo)
+        self.arquivo.parent.mkdir(parents=True, exist_ok=True)
+        self.usuarios = {}
+        self.carregar()
 
-    @classmethod
-    def _carregar(cls):
-        if not cls.arquivo.exists():
-            cls.usuarios = {}
-            return
-        try:
-            cls.usuarios = json.loads(cls.arquivo.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            cls.usuarios = {}
+    def carregar(self):
+        if self.arquivo.exists():
+            try:
+                self.usuarios = json.loads(self.arquivo.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                self.usuarios = {}
 
-    @classmethod
-    def _salvar(cls):
-        temporario = cls.arquivo.with_suffix(".tmp")
-        temporario.write_text(
-            json.dumps(cls.usuarios, ensure_ascii=False, indent=4), encoding="utf-8"
-        )
-        temporario.replace(cls.arquivo)
+    def salvar(self):
+        tmp = self.arquivo.with_suffix(".tmp")
+        tmp.write_text(json.dumps(self.usuarios, ensure_ascii=False, indent=4), encoding="utf-8")
+        tmp.replace(self.arquivo)
 
     @staticmethod
-    def _gerar_hash(senha, salt=None):
-        salt = salt or os.urandom(16).hex()
-        resultado = hashlib.pbkdf2_hmac(
+    def _hash(senha, salt):
+        return hashlib.pbkdf2_hmac(
             "sha256", senha.encode("utf-8"), bytes.fromhex(salt), 120_000
         ).hex()
-        return salt, resultado
 
-    @classmethod
-    def cadastrar(cls, email, senha, perfil="cliente"):
+    def cadastrar(self, email, senha, perfil="cliente"):
         email = email.strip().lower()
-        if email in cls.usuarios:
+        if email in self.usuarios:
             return False
-        salt, senha_hash = cls._gerar_hash(senha)
-        cls.usuarios[email] = {
-            "salt": salt,
-            "senha_hash": senha_hash,
-            "perfil": perfil,
+        salt = os.urandom(16).hex()
+        self.usuarios[email] = {
+            "salt": salt, "senha_hash": self._hash(senha, salt), "perfil": perfil
         }
-        cls._salvar()
+        self.salvar()
         return True
 
-    @classmethod
-    def autenticar(cls, email, senha):
-        email = email.strip().lower()
-        usuario = cls.usuarios.get(email)
+    def autenticar(self, email, senha):
+        usuario = self.usuarios.get(email.strip().lower())
         if not usuario:
             return None
-        _, tentativa = cls._gerar_hash(senha, usuario["salt"])
+        tentativa = self._hash(senha, usuario["salt"])
         if hmac.compare_digest(tentativa, usuario["senha_hash"]):
             return usuario["perfil"]
         return None
-
-
-UsuarioDAO._carregar()

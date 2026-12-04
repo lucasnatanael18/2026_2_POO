@@ -1,0 +1,51 @@
+TAREFA FINAL - COMÉRCIO ELETRÔNICO
+==================================
+
+Esta pasta consolida as funcionalidades desenvolvidas nas Listas 07, 09, 10 e 11,
+e aplica a refatoração pedida na Lista 12B.
+
+LISTA 12B - HERANÇA NA PERSISTÊNCIA
+-----------------------------------
+- dao.py contém a classe genérica DAO.
+- ClienteDAO, CategoriaDAO, ProdutoDAO, VendaDAO, VendaItemDAO e CarrinhoDAO
+  herdam de DAO.
+- Cada DAO específico define a conversão objeto <-> dicionário.
+- A classe genérica concentra carregar, salvar, inserir, listar, buscar por ID,
+  atualizar e excluir.
+- O diagrama está em diagrama_persistencia_12B.mmd.
+
+FUNCIONALIDADES CONSOLIDADAS
+----------------------------
+- Cadastros de clientes, categorias e produtos.
+- Validações e exceções de regras de negócio.
+- Login de administrador e cliente.
+- Carrinho persistido em JSON.
+- Compra, baixa de estoque e histórico de vendas.
+- Consulta de vendas pelo administrador.
+
+EXECUÇÃO
+--------
+Abra esta pasta no VS Code. No terminal:
+
+    python -m pip install -r requirements.txt
+    python -m streamlit run app.py
+
+ACESSO INICIAL DO ADMINISTRADOR
+-------------------------------
+E-mail: admin
+Senha: admin
+
+O primeiro acesso cria automaticamente o usuário administrador caso ainda não
+exista. Para uso real, troque a senha padrão. A senha é armazenada como hash.
+
+DADOS
+-----
+Os arquivos JSON são criados na pasta dados/ na primeira execução.
+Faça backup dessa pasta antes de apagar ou substituir dados.
+
+OBSERVAÇÃO SOBRE COMPATIBILIDADE
+--------------------------------
+A estrutura de persistência foi refatorada para a classe DAO genérica. Por isso,
+os JSON antigos das listas anteriores não são copiados automaticamente para
+esta pasta. Se já houver dados que precisam ser mantidos, importe os JSON antigos
+para TAREFA FINAL/dados/ antes de iniciar, mantendo cópias de segurança.
