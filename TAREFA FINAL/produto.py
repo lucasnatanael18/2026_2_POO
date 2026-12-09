@@ -2,12 +2,13 @@ from excecoes import RegraNegocioException
 
 
 class Produto:
-    def __init__(self, id, descricao, preco, estoque, id_categoria):
+    def __init__(self, id, descricao, preco, estoque, id_categoria, imagem=None):
         self.id = id
         self.descricao = descricao
         self.preco = preco
         self.estoque = estoque
         self.id_categoria = id_categoria
+        self.imagem = imagem
 
     @property
     def descricao(self): return self.__descricao

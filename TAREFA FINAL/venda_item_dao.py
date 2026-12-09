@@ -10,13 +10,13 @@ class VendaItemDAO(DAO):
         return {
             "id": i.id, "id_venda": i.id_venda, "id_produto": i.id_produto,
             "descricao": i.descricao, "preco": i.preco,
-            "quantidade": i.quantidade, "subtotal": i.subtotal
+            "quantidade": i.quantidade, "subtotal": i.subtotal, "imagem": i.imagem
         }
 
     def de_dict(self, d):
         return VendaItem(
             d["id"], d["id_venda"], d["id_produto"], d["descricao"],
-            d["preco"], d["quantidade"]
+            d["preco"], d["quantidade"], d.get("imagem")
         )
 
     def listar_venda(self, id_venda):

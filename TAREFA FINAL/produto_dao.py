@@ -9,11 +9,11 @@ class ProdutoDAO(DAO):
     def para_dict(self, p):
         return {
             "id": p.id, "descricao": p.descricao, "preco": p.preco,
-            "estoque": p.estoque, "id_categoria": p.id_categoria
+            "estoque": p.estoque, "id_categoria": p.id_categoria, "imagem": p.imagem
         }
 
     def de_dict(self, d):
-        return Produto(d["id"], d["descricao"], d["preco"], d["estoque"], d["id_categoria"])
+        return Produto(d["id"], d["descricao"], d["preco"], d["estoque"], d["id_categoria"], d.get("imagem"))
 
     def reajustar(self, percentual):
         for produto in self.objetos:

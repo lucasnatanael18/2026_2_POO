@@ -3,11 +3,13 @@ from excecoes import RegraNegocioException
 
 
 class Venda:
-    def __init__(self, id, id_cliente, data, total):
+    def __init__(self, id, id_cliente, data, total, situacao="Pedido realizado", id_entregador=None):
         self.id = id
         self.id_cliente = id_cliente
         self.data = data
         self.total = float(total)
+        self.situacao = situacao
+        self.id_entregador = int(id_entregador) if id_entregador is not None else None
 
     @property
     def data(self): return self.__data

@@ -18,8 +18,10 @@ class UsuarioDAO:
         if self.arquivo.exists():
             try:
                 self.usuarios = json.loads(self.arquivo.read_text(encoding="utf-8"))
-            except (OSError, json.JSONDecodeError):
-                self.usuarios = {}
+            except (OSError, json.JSONDecodeError) as erro:
+                raise RuntimeError(f"Não foi possível carregar {self.arquivo.name}: {erro}") from erro
+            if not isinstance(self.usuarios, dict):
+                raise RuntimeError(f"Arquivo {self.arquivo.name} inválido: era esperado um objeto JSON.")
 
     def salvar(self):
         tmp = self.arquivo.with_suffix(".tmp")

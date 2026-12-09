@@ -1,5 +1,7 @@
 import streamlit as st
+import base64
 from service import Service
+from excecoes import RegraNegocioException
 
 
 class ManterProdutoUI:
@@ -34,6 +36,7 @@ class ManterProdutoUI:
         for produto in produtos:
             categoria = Service.categoria_listar_id(produto.id_categoria)
             linhas.append({
+                "Imagem": "Sim" if produto.imagem else "Não",
                 "ID": produto.id,
                 "Descrição": produto.descricao,
                 "Preço": f"R$ {produto.preco:.2f}",
@@ -56,19 +59,26 @@ class ManterProdutoUI:
             preco = st.number_input("Preço (R$)", min_value=0.0, step=0.50, format="%.2f")
             estoque = st.number_input("Quantidade em estoque", min_value=0, step=1)
             categoria = st.selectbox("Categoria", list(opcoes))
+            imagem = st.file_uploader("Imagem do produto", type=["png", "jpg", "jpeg", "webp"])
             enviar = st.form_submit_button("Cadastrar produto")
 
         if enviar:
             if not descricao.strip():
                 st.error("Informe a descrição do produto.")
                 return
-            resultado = Service.produto_inserir(
-                descricao.strip(), float(preco), int(estoque), opcoes[categoria]
-            )
-            if resultado:
-                st.success("Produto cadastrado com sucesso.")
-            else:
-                st.error("Não foi possível cadastrar o produto. Confira os dados.")
+            imagem_uri = None
+            if imagem is not None:
+                imagem_uri = f"data:{imagem.type};base64," + base64.b64encode(imagem.getvalue()).decode("ascii")
+            try:
+                resultado = Service.produto_inserir(
+                    descricao.strip(), float(preco), int(estoque), opcoes[categoria], imagem_uri
+                )
+                if resultado:
+                    st.success("Produto cadastrado com sucesso.")
+                else:
+                    st.error("Não foi possível cadastrar o produto. Confira os dados.")
+            except RegraNegocioException as erro:
+                st.error(str(erro))
 
     @staticmethod
     def Atualizar():
@@ -112,20 +122,33 @@ class ManterProdutoUI:
                 list(opcoes_categorias),
                 index=list(opcoes_categorias).index(rotulo_categoria_atual),
             )
+            if produto.imagem:
+                try:
+                    conteudo_imagem = produto.imagem.split(",", 1)[1] if produto.imagem.startswith("data:") else produto.imagem
+                    st.image(base64.b64decode(conteudo_imagem, validate=True) if produto.imagem.startswith("data:") else produto.imagem, width=150)
+                except (ValueError, TypeError):
+                    st.warning("A imagem cadastrada não pôde ser carregada.")
+            imagem = st.file_uploader("Substituir imagem (opcional)", type=["png", "jpg", "jpeg", "webp"])
             enviar = st.form_submit_button("Salvar alterações")
 
         if enviar:
             if not descricao.strip():
                 st.error("Informe a descrição do produto.")
                 return
-            resultado = Service.produto_atualizar(
-                produto.id, descricao.strip(), float(preco), int(estoque),
-                opcoes_categorias[categoria]
-            )
-            if resultado:
-                st.success("Produto atualizado com sucesso.")
-            else:
-                st.error("Não foi possível atualizar o produto. Confira os dados.")
+            imagem_uri = None
+            if imagem is not None:
+                imagem_uri = f"data:{imagem.type};base64," + base64.b64encode(imagem.getvalue()).decode("ascii")
+            try:
+                resultado = Service.produto_atualizar(
+                    produto.id, descricao.strip(), float(preco), int(estoque),
+                    opcoes_categorias[categoria], imagem_uri
+                )
+                if resultado:
+                    st.success("Produto atualizado com sucesso.")
+                else:
+                    st.error("Não foi possível atualizar o produto. Confira os dados.")
+            except RegraNegocioException as erro:
+                st.error(str(erro))
 
     @staticmethod
     def Excluir():
@@ -138,8 +161,11 @@ class ManterProdutoUI:
         opcoes = {f"{p.id} - {p.descricao}": p.id for p in produtos}
         selecionado = st.selectbox("Selecione o produto", list(opcoes), key="produto_excluir")
         if st.button("Excluir produto", type="primary"):
-            if Service.produto_excluir(opcoes[selecionado]):
-                st.success("Produto excluído com sucesso.")
-                st.rerun()
-            else:
-                st.error("Produto não encontrado.")
+            try:
+                if Service.produto_excluir(opcoes[selecionado]):
+                    st.success("Produto excluído com sucesso.")
+                    st.rerun()
+                else:
+                    st.error("Produto não encontrado.")
+            except RegraNegocioException as erro:
+                st.error(str(erro))
