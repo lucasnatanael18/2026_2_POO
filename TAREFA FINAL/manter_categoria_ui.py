@@ -5,7 +5,7 @@ from service import Service
 class ManterCategoriaUI:
     @staticmethod
     def Main():
-        st.title("Manter cadastro de categorias")
+        st.title("Cadastro de categorias")
         operacao = st.radio(
             "Operação",
             ["Listar", "Inserir", "Atualizar", "Excluir"],

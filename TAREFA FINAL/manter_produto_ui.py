@@ -7,7 +7,7 @@ from excecoes import RegraNegocioException
 class ManterProdutoUI:
     @staticmethod
     def Main():
-        st.title("Manter cadastro de produtos")
+        st.title("Cadastro de produtos")
         operacao = st.radio(
             "Operação",
             ["Listar", "Inserir", "Atualizar", "Excluir"],

@@ -1,0 +1,17 @@
+{
+    "admin": {
+        "salt": "92d3ecd808768ba65728d8f0235af5c2",
+        "senha_hash": "f53730a2dc4f5977b030da09c1f63bd8065c5118caa0dba3beaf2f7a7de826ad",
+        "perfil": "admin"
+    },
+    "joao123@gmail.com": {
+        "salt": "e33466defcf6ed7d8ec545668ffb021b",
+        "senha_hash": "1c067f937ff0227bd8d272a5a1d44d2a16689fc7ef23fcf9a93a4465d0dd4331",
+        "perfil": "cliente"
+    },
+    "marioentregas@gmail.com": {
+        "salt": "ad8b603bb31a05f30b593fa2e76d41fb",
+        "senha_hash": "c67c4a183c559b3fc08ddce14cad7f7fdd54eabb15bfdd579e4e8e96e229e21b",
+        "perfil": "entregador"
+    }
+}

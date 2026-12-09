@@ -175,17 +175,17 @@ def tela_compras(usuario):
 def admin_menu(usuario):
     st.sidebar.title("Painel administrativo")
     st.sidebar.write(f"Olá, {usuario['nome']}")
-    pagina = st.sidebar.radio("Menu", ["Início", "Manter clientes", "Manter categorias", "Manter produtos", "Reajustar preços", "Manter entregadores", "Distribuir entrega", "Listar vendas"])
+    pagina = st.sidebar.radio("Menu", ["Início", "Clientes", "Categorias", "Produtos", "Reajustar preços", "Entregadores", "Distribuir entrega", "Listar vendas"])
     if pagina == "Início":
         st.title("Painel administrativo")
         cols=st.columns(4)
         for c,label,n in zip(cols,["Clientes","Categorias","Produtos","Entregadores"],[len(Service.cliente_listar()),len(Service.categoria_listar()),len(Service.produto_listar()),len(Service.entregador_listar())]): c.metric(label,n)
-    elif pagina == "Manter clientes": ManterClienteUI.Main()
-    elif pagina == "Manter categorias": ManterCategoriaUI.Main()
-    elif pagina == "Manter produtos": ManterProdutoUI.Main()
+    elif pagina == "Clientes": ManterClienteUI.Main()
+    elif pagina == "Categorias": ManterCategoriaUI.Main()
+    elif pagina == "Produtos": ManterProdutoUI.Main()
     elif pagina == "Reajustar preços": ReajustarProdutoUI.Main()
-    elif pagina == "Manter entregadores":
-        st.title("Manter cadastro de entregadores")
+    elif pagina == "Entregadores":
+        st.title("Cadastro de entregadores")
         acao=st.radio("Operação",["Listar","Cadastrar","Atualizar","Excluir"],horizontal=True)
         entregadores=Service.entregador_listar()
         if acao=="Listar":
