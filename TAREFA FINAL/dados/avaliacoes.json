@@ -5,5 +5,26 @@
         "id_produto": 3,
         "nota": 5,
         "comentario": "Pedido chegou em perfeito estado."
+    },
+    {
+        "id": 2,
+        "id_cliente": 3,
+        "id_produto": 1,
+        "nota": 5,
+        "comentario": ""
+    },
+    {
+        "id": 3,
+        "id_cliente": 2,
+        "id_produto": 2,
+        "nota": 5,
+        "comentario": "excelente celular"
+    },
+    {
+        "id": 4,
+        "id_cliente": 5,
+        "id_produto": 4,
+        "nota": 5,
+        "comentario": "excelente produto"
     }
 ]

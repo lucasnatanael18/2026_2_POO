@@ -50,7 +50,16 @@ class Service:
         return cls.clientes.inserir(Cliente(0, nome, email, fone))
 
     @classmethod
-    def cliente_listar(cls): return cls.clientes.listar()
+    def cliente_listar(cls):
+        # Oculta cadastros anonimizados, preservando IDs usados no histórico.
+        return [
+            cliente for cliente in cls.clientes.listar()
+            if not (
+                cliente.email
+                and cliente.email.startswith("conta-excluida-")
+                and cliente.email.endswith("@invalido.local")
+            )
+        ]
 
     @classmethod
     def cliente_listar_id(cls, id): return cls.clientes.listar_id(id)
@@ -76,16 +85,32 @@ class Service:
 
     @classmethod
     def cliente_excluir(cls, id):
-        if cls.carrinhos.cliente_tem_carrinho(id):
-            raise RegraNegocioException("Cliente possui produtos no carrinho.")
-        if cls.vendas.listar_cliente(id):
-            raise RegraNegocioException("Cliente possui vendas vinculadas.")
         cliente = cls.clientes.listar_id(id)
         if cliente is None:
             raise RegraNegocioException("Cliente não encontrado.")
+
+        if cls.carrinhos.cliente_tem_carrinho(id):
+            raise RegraNegocioException("Cliente possui produtos no carrinho.")
+
+        vendas_cliente = cls.vendas.listar_cliente(id)
+        if any(v.situacao != "Pedido entregue" for v in vendas_cliente):
+            raise RegraNegocioException(
+                "O cliente possui pedidos que ainda não foram entregues."
+            )
+
+        # Remove as credenciais para impedir novos logins com a conta excluída.
         cls.usuarios.usuarios.pop(cliente.email, None)
         cls.usuarios.salvar()
-        cls.clientes.excluir(id)
+
+        # Anonimiza o cadastro, em vez de apagar seu ID: vendas e avaliações
+        # continuam vinculadas corretamente para preservar o histórico da loja.
+        cliente_anonimizado = Cliente(
+            cliente.id,
+            "Conta excluída",
+            f"conta-excluida-{cliente.id}@invalido.local",
+            "",
+        )
+        cls.clientes.atualizar(cliente_anonimizado)
         return True
 
     # CATEGORIAS
@@ -114,8 +139,13 @@ class Service:
 
     @classmethod
     def categoria_excluir(cls, id):
-        if any(p.id_categoria == int(id) for p in cls.produtos.listar()):
-            raise RegraNegocioException("Não é possível excluir categoria com produtos vinculados.")
+        # Só impede a exclusão quando ainda existem produtos ativos vinculados.
+        # Produtos arquivados (já removidos do catálogo) não devem bloquear
+        # a exclusão da categoria; seus dados históricos permanecem preservados.
+        if any(p.id_categoria == int(id) for p in cls.produto_listar()):
+            raise RegraNegocioException(
+                "Não é possível excluir categoria com produtos ativos vinculados."
+            )
         if not cls.categorias.excluir(id):
             raise RegraNegocioException("Categoria não encontrada.")
         return True
@@ -124,23 +154,33 @@ class Service:
     @classmethod
     def produto_inserir(cls, descricao, preco, estoque, id_categoria, imagem=None):
         descricao = cls._texto(descricao, "Descrição do produto")
-        if any(p.descricao.casefold() == descricao.casefold() for p in cls.produtos.listar()):
+        if any(p.descricao.casefold() == descricao.casefold() for p in cls.produto_listar()):
             raise RegraNegocioException("Já existe produto com essa descrição.")
         if cls.categorias.listar_id(id_categoria) is None:
             raise RegraNegocioException("Categoria não encontrada.")
         return cls.produtos.inserir(Produto(0, descricao, preco, estoque, int(id_categoria), imagem))
 
     @classmethod
-    def produto_listar(cls): return cls.produtos.listar()
+    def produto_listar(cls):
+        # Produtos removidos do catálogo ficam ocultos, mas seus IDs e dados
+        # permanecem salvos para preservar vendas e avaliações antigas.
+        return [
+            produto for produto in cls.produtos.listar()
+            if not produto.descricao.startswith("[produto-excluido]")
+        ]
 
     @classmethod
-    def produto_listar_id(cls, id): return cls.produtos.listar_id(id)
+    def produto_listar_id(cls, id):
+        produto = cls.produtos.listar_id(id)
+        if produto is not None and produto.descricao.startswith("[produto-excluido]"):
+            return None
+        return produto
 
     @classmethod
     def produto_atualizar(cls, id, descricao, preco, estoque, id_categoria, imagem=None):
         descricao = cls._texto(descricao, "Descrição do produto")
         if any(p.id != int(id) and p.descricao.casefold() == descricao.casefold()
-               for p in cls.produtos.listar()):
+               for p in cls.produto_listar()):
             raise RegraNegocioException("Já existe outro produto com essa descrição.")
         if cls.categorias.listar_id(id_categoria) is None:
             raise RegraNegocioException("Categoria não encontrada.")
@@ -154,12 +194,32 @@ class Service:
 
     @classmethod
     def produto_excluir(cls, id):
+        produto = cls.produtos.listar_id(id)
+        if produto is None or produto.descricao.startswith("[produto-excluido]"):
+            raise RegraNegocioException("Produto não encontrado.")
+
         if cls.carrinhos.produto_em_carrinho(id):
             raise RegraNegocioException("Produto presente em carrinho ativo.")
-        if any(i.id_produto == int(id) for i in cls.venda_itens.listar()):
-            raise RegraNegocioException("Produto já aparece em uma venda.")
-        if not cls.produtos.excluir(id):
-            raise RegraNegocioException("Produto não encontrado.")
+
+        possui_historico = any(
+            item.id_produto == int(id) for item in cls.venda_itens.listar()
+        )
+
+        if possui_historico:
+            # Oculta o produto do catálogo sem apagar o registro necessário
+            # para manter vendas e avaliações antigas vinculadas ao ID.
+            produto_arquivado = Produto(
+                produto.id,
+                f"[produto-excluido] {produto.descricao}",
+                produto.preco,
+                produto.estoque,
+                produto.id_categoria,
+                produto.imagem,
+            )
+            cls.produtos.atualizar(produto_arquivado)
+        else:
+            if not cls.produtos.excluir(id):
+                raise RegraNegocioException("Produto não encontrado.")
         return True
 
     @classmethod
@@ -292,7 +352,17 @@ class Service:
 
     # ENTREGADORES E LOGÍSTICA
     @classmethod
-    def entregador_listar(cls): return cls.entregadores.listar()
+    def entregador_listar(cls):
+        # Oculta entregadores excluídos do cadastro, preservando seus IDs
+        # para que o histórico de entregas continue íntegro.
+        return [
+            entregador for entregador in cls.entregadores.listar()
+            if not (
+                entregador.email
+                and entregador.email.startswith("entregador-excluido-")
+                and entregador.email.endswith("@invalido.local")
+            )
+        ]
 
     @classmethod
     def entregador_inserir(cls,nome,email,fone,senha): return cls.abrir_conta_entregador(nome,email,fone,senha)
@@ -311,15 +381,22 @@ class Service:
         return True
 
     @classmethod
-    def entregador_excluir(cls,id):
-        if any(v.id_entregador == int(id) for v in cls.vendas.listar()):
-            raise RegraNegocioException("Não é possível excluir: existem pedidos vinculados a este entregador. Preserve o histórico de entregas.")
+    def entregador_excluir(cls, id):
         e = cls.entregadores.listar_id(id)
-        if e is None:
+        if e is None or (
+            e.email
+            and e.email.startswith("entregador-excluido-")
+            and e.email.endswith("@invalido.local")
+        ):
             raise RegraNegocioException("Entregador não encontrado.")
-        cls.usuarios.usuarios.pop(e.email, None)
+
+        # Remove o acesso à conta, mas mantém o registro e o ID para preservar
+        # a identificação do entregador nas vendas e no histórico de entregas.
+        email_antigo = e.email
+        cls.usuarios.usuarios.pop(email_antigo, None)
         cls.usuarios.salvar()
-        cls.entregadores.excluir(id)
+        e.email = f"entregador-excluido-{e.id}@invalido.local"
+        cls.entregadores.salvar()
         return True
 
     @classmethod

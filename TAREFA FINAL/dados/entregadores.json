@@ -2,7 +2,13 @@
     {
         "id": 1,
         "nome": "Mario",
-        "email": "marioentregas@gmail.com",
+        "email": "entregador-excluido-1@invalido.local",
         "fone": "84911223344"
+    },
+    {
+        "id": 2,
+        "nome": "mario",
+        "email": "entregador-excluido-2@invalido.local",
+        "fone": "84900998877"
     }
 ]

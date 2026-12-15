@@ -109,6 +109,22 @@ def tela_produtos_cliente(usuario):
                 if avaliacoes:
                     media = sum(a.nota for a in avaliacoes) / len(avaliacoes)
                     st.caption(f"⭐ {media:.1f}/5 ({len(avaliacoes)} avaliação(ões))")
+                    with st.expander("Ver avaliações e comentários"):
+                        for avaliacao in avaliacoes:
+                            cliente_avaliador = Service.cliente_listar_id(avaliacao.id_cliente)
+                            nome_avaliador = (
+                                cliente_avaliador.nome
+                                if cliente_avaliador
+                                else "Cliente não identificado"
+                            )
+                            if nome_avaliador and nome_avaliador.strip() and nome_avaliador != "Cliente não identificado":
+                                st.write(f"**{nome_avaliador}**")
+                            st.write(f"⭐ {avaliacao.nota}/5")
+                            if avaliacao.comentario and avaliacao.comentario.strip():
+                                st.write(avaliacao.comentario)
+                            else:
+                                st.caption("Esta avaliação não possui comentário.")
+                            st.divider()
             with col_buy:
                 qtd = st.number_input("Qtd.", min_value=1, max_value=max(1, produto.estoque), key=f"qtd_{produto.id}", disabled=produto.estoque == 0)
                 if st.button("Adicionar", key=f"add_{produto.id}", disabled=produto.estoque == 0):
@@ -227,9 +243,11 @@ def admin_menu(usuario):
     elif pagina == "Listar vendas":
         st.title("Vendas e situação das entregas")
         for v in reversed(Service.venda_listar()):
-            e=next((x for x in Service.entregador_listar() if x.id==v.id_entregador),None)
+            e=next((x for x in Service.entregadores.listar() if x.id==v.id_entregador),None)
             cliente=Service.cliente_listar_id(v.id_cliente)
-            with st.expander(f"Pedido #{v.id} · {cliente.nome if cliente else v.id_cliente} · R$ {v.total:.2f} · {v.situacao}"):
+            nome_cliente = cliente.nome.strip() if cliente and cliente.nome else ""
+            identificacao_cliente = f" · {nome_cliente}" if nome_cliente else ""
+            with st.expander(f"Pedido #{v.id}{identificacao_cliente} · R$ {v.total:.2f} · {v.situacao}"):
                 st.write(f"Data: {v.data} | Entregador: {e.nome if e else 'Ainda não atribuído'}")
                 for item in Service.venda_itens_listar(v.id):
                     a,b=st.columns([1,5])
@@ -249,7 +267,10 @@ def entregador_menu(usuario):
         cliente=Service.cliente_listar_id(v.id_cliente)
         with st.container(border=True):
             st.subheader(f"Pedido #{v.id} · {v.situacao}")
-            st.write(f"Cliente: {cliente.nome if cliente else v.id_cliente} · Data: {v.data} · Total: R$ {v.total:.2f}")
+            if cliente and cliente.nome and cliente.nome.strip():
+                st.write(f"Cliente: {cliente.nome} · Data: {v.data} · Total: R$ {v.total:.2f}")
+            else:
+                st.write(f"Data: {v.data} · Total: R$ {v.total:.2f}")
             for item in Service.venda_itens_listar(v.id): st.write(item)
             if v.situacao=="Pedido enviado" and st.button("Confirmar entrega",key=f"entregue_{v.id}",type="primary"):
                 try: Service.entrega_confirmar(v.id,usuario["id"]); st.success("Entrega confirmada!"); st.rerun()
